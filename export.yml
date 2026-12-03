@@ -1,0 +1,30 @@
+
+name: Export All Dotnet Images
+
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull Docker Images
+        run: |
+          docker pull --platform linux/amd64 mcr.microsoft.com/dotnet/sdk:10.0
+          docker pull --platform linux/amd64 mcr.microsoft.com/dotnet/aspnet:10.0
+          docker pull --platform linux/amd64 mcr.microsoft.com/dotnet/runtime:10.0
+
+      - name: Save All Images
+        run: |
+          docker save -o dotnet-images.tar \
+            mcr.microsoft.com/dotnet/sdk:10.0 \
+            mcr.microsoft.com/dotnet/aspnet:10.0 \
+            mcr.microsoft.com/dotnet/runtime:10.0
+
+      - name: Upload TAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-all-images
+          path: dotnet-images.tar
+          retention-days: 2
